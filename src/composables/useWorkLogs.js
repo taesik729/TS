@@ -7,6 +7,7 @@ function pad(n) {
 
 export function useWorkLogs() {
   const logDates = ref(new Set())
+  const logContents = ref(new Map())
   const loading = ref(false)
 
   async function fetchMonth(year, month) {
@@ -16,12 +17,13 @@ export function useWorkLogs() {
     const to = `${year}-${pad(month)}-${pad(lastDay)}`
     const { data, error } = await supabase
       .from('work_logs')
-      .select('log_date')
+      .select('log_date, content')
       .gte('log_date', from)
       .lte('log_date', to)
     loading.value = false
     if (error) throw error
     logDates.value = new Set(data.map(d => d.log_date))
+    logContents.value = new Map(data.map(d => [d.log_date, d.content]))
   }
 
   async function fetchByDate(date) {
@@ -52,5 +54,5 @@ export function useWorkLogs() {
     if (error) throw error
   }
 
-  return { logDates, loading, fetchMonth, fetchByDate, upsertLog, deleteLog }
+  return { logDates, logContents, loading, fetchMonth, fetchByDate, upsertLog, deleteLog }
 }

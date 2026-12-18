@@ -8,10 +8,15 @@ import { uploadCSRImage } from '../composables/useCSR'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
-const { logDates, fetchMonth, fetchByDate, upsertLog, deleteLog } = useWorkLogs()
+const { logDates, logContents, fetchMonth, fetchByDate, upsertLog, deleteLog } = useWorkLogs()
 
 function pad(n) {
   return String(n).padStart(2, '0')
+}
+
+function stripHtml(html) {
+  if (!html) return ''
+  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
 function todayStr() {
@@ -35,7 +40,8 @@ function buildCell(y, m, day, inMonth) {
     day,
     inMonth,
     isToday: dateStr === todayStr(),
-    hasEntry: logDates.value.has(dateStr)
+    hasEntry: logDates.value.has(dateStr),
+    preview: stripHtml(logContents.value.get(dateStr))
   }
 }
 
@@ -196,8 +202,11 @@ async function handleDelete() {
         :class="{ 'out-month': !cell.inMonth, today: cell.isToday }"
         @click="openDay(cell.dateStr)"
       >
-        <span class="cal-day">{{ cell.day }}</span>
-        <span class="cal-dot" :class="cell.hasEntry ? 'dot-on' : 'dot-off'"></span>
+        <div class="cal-cell-top">
+          <span class="cal-day">{{ cell.day }}</span>
+          <span class="cal-dot" :class="cell.hasEntry ? 'dot-on' : 'dot-off'"></span>
+        </div>
+        <span v-if="cell.preview" class="cal-preview">{{ cell.preview }}</span>
       </div>
     </div>
 
@@ -282,13 +291,14 @@ async function handleDelete() {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: stretch;
+  gap: 3px;
   cursor: pointer;
   transition: background 0.1s ease;
+  overflow: hidden;
 }
 
 .cal-cell:hover {
@@ -304,17 +314,24 @@ async function handleDelete() {
   border-width: 2px;
 }
 
+.cal-cell-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
 .cal-day {
   font-size: 13px;
   font-weight: 600;
 }
 
 .cal-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
+  margin-top: 3px;
   border-radius: 50%;
-  align-self: flex-start;
-  margin-top: auto;
+  flex-shrink: 0;
 }
 
 .dot-on {
@@ -323,6 +340,18 @@ async function handleDelete() {
 
 .dot-off {
   background: #dc2626;
+}
+
+.cal-preview {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+  text-align: left;
+  word-break: break-word;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .panel-overlay {
@@ -465,6 +494,11 @@ async function handleDelete() {
   .cal-dot {
     width: 7px;
     height: 7px;
+  }
+
+  .cal-preview {
+    font-size: 9.5px;
+    -webkit-line-clamp: 1;
   }
 
   .panel {
