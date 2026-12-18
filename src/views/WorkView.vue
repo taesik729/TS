@@ -329,7 +329,7 @@ async function handleDelete() {
   position: fixed;
   inset: 0;
   background: rgba(15, 20, 30, 0.35);
-  z-index: 100;
+  z-index: 250;
   display: flex;
   justify-content: flex-end;
 }
