@@ -55,6 +55,19 @@ function selectRow(note) {
   selectedId.value = note.id
 }
 
+const expandedIds = ref(new Set())
+
+function toggleExpand(note) {
+  selectRow(note)
+  const next = new Set(expandedIds.value)
+  if (next.has(note.id)) {
+    next.delete(note.id)
+  } else {
+    next.add(note.id)
+  }
+  expandedIds.value = next
+}
+
 function openAdd() {
   modalMode.value = 'add'
   draft.value = {
@@ -169,12 +182,12 @@ async function handleDelete() {
               v-for="note in notes"
               :key="note.id"
               :class="{ selected: note.id === selectedId }"
-              @click="selectRow(note)"
+              @click="toggleExpand(note)"
             >
               <td>{{ note.category }}</td>
               <td>{{ note.title }}</td>
-              <td class="content-cell">{{ note.request_content }}</td>
-              <td class="content-cell">{{ note.resolution_content }}</td>
+              <td class="content-cell" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.request_content }}</td>
+              <td class="content-cell" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.resolution_content }}</td>
               <td>{{ note.note_date }}</td>
             </tr>
             <tr v-if="!loading && notes.length === 0">
@@ -356,6 +369,13 @@ tbody tr:last-child td {
   line-height: 1.5;
   color: var(--color-text);
   word-break: break-word;
+}
+
+.content-cell.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 tbody tr {
