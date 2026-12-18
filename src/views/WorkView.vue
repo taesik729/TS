@@ -16,7 +16,13 @@ function pad(n) {
 
 function stripHtml(html) {
   if (!html) return ''
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  return html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{2,}/g, '\n')
+    .trim()
 }
 
 function todayStr() {
@@ -347,6 +353,7 @@ async function handleDelete() {
   line-height: 1.35;
   color: var(--color-text-muted);
   text-align: left;
+  white-space: pre-line;
   word-break: break-word;
   overflow: hidden;
   display: -webkit-box;
