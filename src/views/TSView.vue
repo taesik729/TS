@@ -58,10 +58,6 @@ function selectRow(note) {
 const expandedIds = ref(new Set())
 
 function toggleExpand(note) {
-  // 드래그로 텍스트를 선택(복사용)하는 중에도 mouseup 시 click 이벤트가 같이 발생해서
-  // 바로 접혀버리는 문제 방지 — 선택된 텍스트가 있으면 토글하지 않음
-  if (window.getSelection().toString()) return
-
   selectRow(note)
   const next = new Set(expandedIds.value)
   if (next.has(note.id)) {
@@ -70,6 +66,9 @@ function toggleExpand(note) {
     next.add(note.id)
   }
   expandedIds.value = next
+
+  // 더블클릭은 브라우저가 기본으로 단어를 자동 선택하므로, 혼란 없게 펼친 직후 선택 해제
+  window.getSelection()?.removeAllRanges()
 }
 
 // 칸(셀) 선택 + Ctrl+C로 그 칸 내용만 복사
