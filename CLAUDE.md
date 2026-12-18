@@ -102,6 +102,7 @@ src/
 - 날짜 필터는 단일 날짜가 아니라 **기간 선택**(`filterDateFrom`~`filterDateTo`, `useNotes.fetchList`의 `dateFrom`/`dateTo`로 gte/lte 필터). 기본값은 **한 달 전 ~ 오늘**
 - **그리드 컬럼 순서**: 분류 → 제목 → TS발생 → TS처리 → 날짜 (화면 라벨. DB 컬럼명은 그대로 `request_content`/`resolution_content`)
 - **TS발생/TS처리는 기본 3줄로 접혀서 표시** (`-webkit-line-clamp: 3`) — 내용이 긴 SQL/로그 등으로 행이 과도하게 길어지는 문제 때문에 도입(2026-12). **행을 클릭하면 그 행만 전체 내용 펼침**, 다시 클릭하면 접힘(`expandedIds` Set, 행별 독립 상태). 기존 행 선택(`selectedId`, 수정 버튼 활성화용)도 같은 클릭에 함께 동작
+  - **주의 2**: 펼친 내용을 드래그로 선택해서 복사하려 하면 mouseup 시 click 이벤트가 같이 발생해서 바로 다시 접혀버리는 문제가 있었음 → `toggleExpand`에서 `window.getSelection().toString()`이 비어있지 않으면(=방금 텍스트를 드래그 선택한 상태) 토글을 건너뛰도록 처리. 행 클릭으로 펼치기/접기 기능을 테이블에 또 추가할 때 같은 패턴 적용할 것
   - **주의**: line-clamp(`display:-webkit-box`)는 반드시 `<td>` 안의 별도 `<div class="content-text">`에 적용할 것 — `<td>`에 직접 주면 그 셀이 `display:table-cell`을 잃어서 테이블 컬럼 레이아웃이 깨짐(옆 컬럼이 찌그러지고 날짜 값이 엉뚱한 위치에 보이는 버그 실제 발생). 테이블 안에서 line-clamp 쓸 땐 항상 셀 안에 래퍼 div를 두고 거기에 적용
 - 날짜 컬럼(`.col-date`)은 104px + `white-space: nowrap` — 90px였을 때 "YYYY-MM-DD"가 두 줄로 줄바꿈되는 문제가 있어서 넓힘
 - **추가/수정은 팝업(모달)으로 분리**: "추가" 또는 "수정" 클릭 시 화면 위에 모달이 뜨고, 그 안에 날짜/분류/제목/TS발생/TS처리 입력 필드 + 저장/취소 버튼이 있음. 배경의 조회 화면은 그대로 유지됨
