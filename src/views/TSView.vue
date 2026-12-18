@@ -186,8 +186,8 @@ async function handleDelete() {
             >
               <td>{{ note.category }}</td>
               <td>{{ note.title }}</td>
-              <td class="content-cell" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.request_content }}</td>
-              <td class="content-cell" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.resolution_content }}</td>
+              <td><div class="content-text" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.request_content }}</div></td>
+              <td><div class="content-text" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.resolution_content }}</div></td>
               <td>{{ note.note_date }}</td>
             </tr>
             <tr v-if="!loading && notes.length === 0">
@@ -364,14 +364,14 @@ tbody tr:last-child td {
 .col-cat { width: 70px; }
 .col-title { width: 120px; }
 
-.content-cell {
+.content-text {
   white-space: pre-line;
   line-height: 1.5;
   color: var(--color-text);
   word-break: break-word;
 }
 
-.content-cell.clamped {
+.content-text.clamped {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
