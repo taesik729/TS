@@ -132,6 +132,7 @@ src/
 - **하루 1건 원칙** — 날짜 셀 클릭 시 CSR "추가" 팝업과 동일한 스타일(우측 슬라이드 패널, 820px, TipTap 리치텍스트)이 뜸. 이미 그 날짜에 기록이 있으면 기존 내용을 불러와 이어서 수정, 없으면 빈 채로 새로 작성(별도 제목/상태 필드 없이 본문만 있음 — CSR보다 단순한 구조)
 - 이미지도 CSR과 동일하게 **저장 시점에 지연 업로드** (`useCSR.uploadCSRImage` 재사용, `csr-attachments` 버킷 공유)
 - 저장(`useWorkLogs.upsertLog`, `log_date` UNIQUE 기준 upsert) / 삭제(`useWorkLogs.deleteLog`, 기존 기록 있을 때만 버튼 노출) 후 패널 자동 닫힘 + 해당 월 점 표시 갱신
+- **주의**: 모바일 폭에서 패널(`.panel-overlay`) z-index가 하단 네비(`BottomNav`, z-index 200)보다 낮으면 패널 맨 아래 저장/취소/삭제 버튼이 네비바에 가려져 안 보임(실제 발생했던 버그) — `.panel-overlay` z-index를 250으로 올려 네비바보다 항상 위에 뜨도록 수정
 
 ## 분석 탭 화면 동작
 
