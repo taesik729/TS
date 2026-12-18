@@ -347,7 +347,7 @@ tbody tr:last-child td {
   border-bottom: none;
 }
 
-.col-date { width: 90px; }
+.col-date { width: 104px; white-space: nowrap; }
 .col-cat { width: 70px; }
 .col-title { width: 120px; }
 
