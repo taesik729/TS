@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useNotes } from '../composables/useNotes'
 import { useSystems } from '../composables/useSystems'
 import { useAuth } from '../composables/useAuth'
@@ -71,6 +71,32 @@ function toggleExpand(note) {
   }
   expandedIds.value = next
 }
+
+// 칸(셀) 선택 + Ctrl+C로 그 칸 내용만 복사
+const selectedCell = ref(null)   // { key, text }
+
+function selectCell(note, field, text) {
+  selectRow(note)
+  selectedCell.value = { key: `${note.id}:${field}`, text: text || '' }
+}
+
+function isCellSelected(note, field) {
+  return selectedCell.value?.key === `${note.id}:${field}`
+}
+
+function handleGlobalCopy(e) {
+  const isCopyShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c'
+  if (!isCopyShortcut || !selectedCell.value) return
+  const tag = document.activeElement?.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return   // 입력창에서의 복사는 건드리지 않음
+  if (window.getSelection().toString()) return        // 드래그로 직접 선택한 텍스트가 있으면 그쪽 우선
+
+  e.preventDefault()
+  navigator.clipboard.writeText(selectedCell.value.text).catch(() => {})
+}
+
+onMounted(() => window.addEventListener('keydown', handleGlobalCopy))
+onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalCopy))
 
 function openAdd() {
   modalMode.value = 'add'
@@ -186,13 +212,17 @@ async function handleDelete() {
               v-for="note in notes"
               :key="note.id"
               :class="{ selected: note.id === selectedId }"
-              @click="toggleExpand(note)"
+              @dblclick="toggleExpand(note)"
             >
-              <td>{{ note.category }}</td>
-              <td>{{ note.title }}</td>
-              <td><div class="content-text" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.request_content }}</div></td>
-              <td><div class="content-text" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.resolution_content }}</div></td>
-              <td>{{ note.note_date }}</td>
+              <td :class="{ 'cell-selected': isCellSelected(note, 'category') }" @click.stop="selectCell(note, 'category', note.category)">{{ note.category }}</td>
+              <td :class="{ 'cell-selected': isCellSelected(note, 'title') }" @click.stop="selectCell(note, 'title', note.title)">{{ note.title }}</td>
+              <td :class="{ 'cell-selected': isCellSelected(note, 'request_content') }" @click.stop="selectCell(note, 'request_content', note.request_content)">
+                <div class="content-text" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.request_content }}</div>
+              </td>
+              <td :class="{ 'cell-selected': isCellSelected(note, 'resolution_content') }" @click.stop="selectCell(note, 'resolution_content', note.resolution_content)">
+                <div class="content-text" :class="{ clamped: !expandedIds.has(note.id) }">{{ note.resolution_content }}</div>
+              </td>
+              <td :class="{ 'cell-selected': isCellSelected(note, 'note_date') }" @click.stop="selectCell(note, 'note_date', note.note_date)">{{ note.note_date }}</td>
             </tr>
             <tr v-if="!loading && notes.length === 0">
               <td colspan="5" class="empty">항목이 없습니다.</td>
@@ -396,6 +426,12 @@ tbody tr:hover {
 }
 
 tbody tr.selected {
+  background: var(--color-primary-soft);
+}
+
+td.cell-selected {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
   background: var(--color-primary-soft);
 }
 
