@@ -58,6 +58,10 @@ function selectRow(note) {
 const expandedIds = ref(new Set())
 
 function toggleExpand(note) {
+  // 드래그로 텍스트를 선택(복사용)하는 중에도 mouseup 시 click 이벤트가 같이 발생해서
+  // 바로 접혀버리는 문제 방지 — 선택된 텍스트가 있으면 토글하지 않음
+  if (window.getSelection().toString()) return
+
   selectRow(note)
   const next = new Set(expandedIds.value)
   if (next.has(note.id)) {
